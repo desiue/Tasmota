@@ -1461,6 +1461,9 @@
 #ifdef USE_CONFIG_OVERRIDE
   #include "user_config_override.h"              // Configuration overrides for my_user_config.h
 #endif
+#ifdef USE_CONFIG_EIGEN
+  #include "user_config_eigen.h"                 // Eigene Bauvarianten (Zweig eigen, desiue/Tasmota)
+#endif
 #if defined(USE_MQTT_AWS_IOT) && !defined(USE_MQTT_CLIENT_CERT)
   #define USE_MQTT_CLIENT_CERT                   // USE_MQTT_AWS_IOT requires USE_MQTT_CLIENT_CERT
 #endif
