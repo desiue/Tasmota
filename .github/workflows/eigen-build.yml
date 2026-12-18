@@ -1,0 +1,44 @@
+name: Eigene Fassungen bauen
+
+on:
+  workflow_dispatch:
+  push:
+    branches: eigen
+    paths-ignore:
+      - '**.md'
+
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    if: github.repository == 'desiue/Tasmota'
+    strategy:
+      fail-fast: false
+      matrix:
+        variant:
+          - tasmota-sensors-4M
+          - tasmota-sml
+          - tasmota-sml-4M
+          - tasmota32-sml
+    steps:
+      - uses: actions/checkout@v6
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          version: "latest"
+          enable-cache: false
+      - name: Install dependencies
+        run: |
+          uv pip install --system pioarduino
+      - name: Run PlatformIO
+        env:
+          PYTHONIOENCODING: utf-8
+          PYTHONUTF8: '1'
+        run: platformio run -e ${{ matrix.variant }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.variant }}
+          path: ./build_output/firmware
