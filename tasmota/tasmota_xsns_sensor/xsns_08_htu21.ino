@@ -234,7 +234,16 @@ bool HtuRead(void) {
 void HtuDetect(void) {
   Htu.address = HTU21_ADDR;
   for (Htu.bus = 0; Htu.bus < MAX_I2C; Htu.bus++) {
-    if (!I2cSetDevice(Htu.address, Htu.bus)) { continue; }
+    // Some SI70xx modules do not ACK yet when probed ~170 ms after boot: retry for up to 500 ms
+    if (&I2cGetWire(Htu.bus) == nullptr) { continue; }  // No valid I2C bus
+    bool present = false;
+    for (uint32_t retry = 0; retry < 10; retry++) {
+      if (I2cActive(Htu.address, Htu.bus)) { break; }
+      if (I2cSetDevice(Htu.address, Htu.bus)) { present = true; break; }
+      delay(50);
+    }
+    if (!present) { continue; }
+    AddLog(LOG_LEVEL_DEBUG, PSTR("HTU: 0x%02x answered on bus%d"), Htu.address, Htu.bus +1);
 
     Htu.type = HtuReadDeviceId();
     if (Htu.type) {
